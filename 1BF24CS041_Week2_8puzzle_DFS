@@ -1,0 +1,79 @@
+import heapq
+import time
+
+def dfs(state, goal, visited, path, cost):
+
+    if state == goal:
+        return path, cost
+
+    visited.add(tuple(state))
+
+    zero = state.index(0)
+    row = zero // 3
+    col = zero % 3
+
+    moves = [
+        (-1, 0),
+        (1, 0),
+        (0, -1),
+        (0, 1)
+    ]
+
+    for dr, dc in moves:
+
+        new_row = row + dr
+        new_col = col + dc
+
+        if 0 <= new_row < 3 and 0 <= new_col < 3:
+
+            new_zero = new_row * 3 + new_col
+
+            new_state = state.copy()
+
+            new_state[zero], new_state[new_zero] = \
+                new_state[new_zero], new_state[zero]
+
+            if tuple(new_state) not in visited:
+
+                result = dfs(
+                    new_state,
+                    goal,
+                    visited,
+                    path + [new_state],
+                    cost + 1
+                )
+
+                if result:
+                    return result
+
+    return None
+
+
+initial = [1, 2, 3,
+           0, 4, 6,
+           7, 5, 8]
+
+goal = [1, 2, 3,
+        4, 5, 6,
+        7, 8, 0]
+
+visited = set()
+
+result = dfs(initial, goal, visited, [initial], 0)
+
+if result:
+
+    path, cost = result
+
+    print("Solution Path:")
+
+    for state in path:
+        print(state[0:3])
+        print(state[3:6])
+        print(state[6:9])
+        print()
+
+    print("Path Cost:", cost)
+
+else:
+    print("No solution")
